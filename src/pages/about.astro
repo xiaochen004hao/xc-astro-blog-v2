@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { getPosts, getNotes } from '../utils/content';
+const posts = await getPosts();
+const notes = await getNotes();
+---
+<BaseLayout title="关于" description={`${site.author.name}，${site.author.role}。了解 Xiaochen004hao 与这座数字花园的构建原则。`}>
+  <section class="about-hero"><div class="container about-intro">
+    <div><span class="kicker">About the collector / 关于拾光者</span><h1 style="margin-top:22px">你好，我是<br /><em>{site.author.name}</em></h1><p>{site.author.bio}</p><div class="hero-actions"><a class="button button--primary" href={site.author.github} target="_blank" rel="noopener">访问 GitHub <Icon name="arrow-up-right" size={16} /></a><a class="button button--ghost" href={`mailto:${site.author.email}`}>写封邮件</a></div></div>
+    <div class="about-avatar about-avatar--image" aria-label="作者头像"><img src={site.avatar} alt="xiaochen004hao 的 GitHub 头像" width="240" height="240" /><small>KEEP CURIOSITY ALIVE</small></div>
+  </div></section>
+  <section class="container about-grid">
+    <div class="panel" data-reveal><div class="panel__head"><h3>Now / 此刻</h3><span class="kicker">UPDATED RECENTLY</span></div><dl class="now-list">{site.now.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl><a class="social-link" href={site.originalUrl} target="_blank" rel="noopener noreferrer" style="margin-top:16px"><Icon name="rss" size={17} /><span>访问我的原博客</span><small>blog.xc4h.qzz.io ↗</small></a></div>
+    <div class="panel" data-reveal style={`--delay:100ms`}><div class="panel__head"><h3>Elsewhere / 找到我</h3><span class="kicker">ON OTHER FREQUENCIES</span></div><div class="social-links">
+      <a class="social-link" href={site.author.github} target="_blank" rel="noopener"><Icon name="github" size={19} /><span>GitHub</span><small>@xiaochen004hao</small><Icon name="arrow-up-right" size={14} /></a>
+      <a class="social-link" href={site.author.bilibili} target="_blank" rel="noopener"><Icon name="play" size={19} /><span>Bilibili</span><small>创作与视频</small><Icon name="arrow-up-right" size={14} /></a>
+      <a class="social-link" href={`mailto:${site.author.email}`}><Icon name="mail" size={19} /><span>Email</span><small>{site.author.email}</small><Icon name="arrow-up-right" size={14} /></a>
+      <a class="social-link" href="/friends"><Icon name="users" size={19} /><span>Friends</span><small>朋友们与友链</small><Icon name="arrow-right" size={14} /></a>
+      <a class="social-link" href={site.author.githubProject} target="_blank" rel="noopener noreferrer"><Icon name="github" size={19} /><span>XChatGPT</span><small>我的开源项目</small><Icon name="arrow-up-right" size={14} /></a>
+      <a class="social-link" href="/rss.xml"><Icon name="rss" size={19} /><span>RSS</span><small>订阅更新</small><Icon name="arrow-right" size={14} /></a>
+    </div></div>
+  </section>
+  <section class="section" style="padding-top:0"><div class="container"><div class="section-head"><div class="section-heading"><span class="kicker">Why this place</span><h2>为什么在这里持续写作？</h2></div></div><div class="manifesto-grid"><blockquote>互联网不应该只有<br />无限下滑的信息流，<br />也可以有一座<em>收藏光的档案馆</em>。</blockquote><div class="principles">{site.principles.map(([title, text], i) => <div class="principle"><span class="principle__num">0{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></div></div></section>
+  <section class="container" style="padding-bottom:100px"><div class="panel" style="text-align:center;padding:50px 28px"><span class="kicker" style="justify-content:center">Statistics / 站点记录</span><div class="page-stats" style="justify-content:center;margin-top:26px"><div class="page-stat"><strong>{posts.length}</strong><span>LONG FORM</span></div><div class="page-stat"><strong>{notes.length}</strong><span>SHORT NOTES</span></div><div class="page-stat"><strong>100%</strong><span>CURIOSITY</span></div></div></div>
+    <a class="original-site-card" href={site.originalUrl} target="_blank" rel="noopener noreferrer">
+      <img src={site.siteshot} alt="Xiaochen004hao 原博客首页截图" width="1200" height="630" loading="lazy" />
+      <span><small>ORIGINAL SITE / 原博客</small><strong>从 blog.xc4h.qzz.io 继续访问 <Icon name="arrow-up-right" size={17} /></strong></span>
+    </a>
+  </section>
+</BaseLayout>

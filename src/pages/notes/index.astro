@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteCard from '../../components/NoteCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getNotes, collectTags } from '../../utils/content';
+
+const notes = await getNotes();
+const tags = collectTags([], notes);
+const moods = ['发现', '思考', '记录', '提问'];
+---
+<BaseLayout title="闪念" description="简短的灵感、学习碎片、问题与现场记录。让尚未成形的想法也有一个落点。">
+  <header class="page-hero" data-ghost="Notes">
+    <div class="container page-hero__grid"><div><span class="kicker"><b>02</b> Fragments / 闪念便签</span><h1>把微光，<em>收好。</em></h1><p>不必等想法完整。这里收藏那些短暂、尖锐、有趣的碎片，它们会在未来彼此连接。</p></div><div class="page-stats"><div class="page-stat"><strong>{notes.length}</strong><span>FRAGMENTS</span></div><div class="page-stat"><strong>{tags.length}</strong><span>CONNECTIONS</span></div></div></div>
+  </header>
+  <section class="explorer" data-explorer data-limit="30">
+    <div class="container">
+      <div class="filter-bar">
+        <div class="filter-search"><Icon name="search" size={15} /><input type="search" data-explorer-search placeholder="搜索闪念正文…" aria-label="搜索笔记" /></div>
+        <div class="filter-chips">{moods.map((mood) => <button class="chip" type="button" data-filter-mood={mood} aria-pressed="false">{mood}</button>)}<button class="chip" type="button" data-filter-mood="" aria-pressed="true">全部</button></div>
+        <div class="toolbar"><span class="result-count" data-result-count>{notes.length} 条闪念</span><select class="chip" data-sort aria-label="排序"><option value="newest">最新</option><option value="oldest">最早</option></select></div>
+      </div>
+      <div class="notes-grid" data-explorer-items>
+        {notes.map((note, index) => <div data-explorer-item data-date={note.data.pubDate.toISOString()} data-title={note.data.title} data-tags={note.data.tags.join('|')} data-mood={note.data.mood} data-search={`${note.data.title} ${note.data.description || ''} ${note.body} ${note.data.tags.join(' ')}`}><NoteCard note={note} index={index} /></div>)}
+      </div>
+      <div class="empty-state" data-empty-state hidden><Icon name="sparkles" size={32} /><h3>没有找到这枚碎片</h3><p>清除筛选，或换一个更短的关键词。</p></div>
+      <div style="text-align:center;margin-top:38px"><button class="button button--ghost" data-load-more hidden>加载更多</button></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .notes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .notes-grid :global(> [data-explorer-item]) { min-width: 0; }
+  .notes-grid :global(> [data-explorer-item]:nth-child(3n+2)) { padding-top: 24px; }
+  .notes-grid :global([hidden]) { display: none !important; }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .notes-grid :global(> [data-explorer-item]:nth-child(3n+2)) { padding-top: 0; } }
+  @media (max-width: 580px) { .notes-grid { grid-template-columns: 1fr; } }
+</style>

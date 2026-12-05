@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getPosts, getNotes, collectTags, postUrl, noteUrl } from '../utils/content';
+const [posts, notes] = await Promise.all([getPosts(), getNotes()]);
+const tags = collectTags(posts, notes);
+const data = [
+  ...posts.map((post) => ({ id: `blog:${post.id}`, title: post.data.title, description: post.data.description, tags: post.data.tags, kind: 'blog', url: postUrl(post), date: post.data.pubDate })),
+  ...notes.map((note) => ({ id: `notes:${note.id}`, title: note.data.title, description: note.data.description || '', tags: note.data.tags, kind: 'notes', url: noteUrl(note), date: note.data.pubDate })),
+];
+const connections = data.reduce((sum, item) => sum + item.tags.length, 0);
+---
+<BaseLayout title="知识星图" description="以共同标签连接文章与笔记，在可交互的知识图谱中探索内容之间的关系。">
+  <section class="atlas-page">
+    <div class="container">
+      <div class="atlas-head">
+        <div><span class="kicker"><b>03</b> Knowledge constellation / 知识星图</span><h1>让想法<br /><em>彼此连接。</em></h1><p>每个圆点是一篇长文，每个方块是一条闪念。共同的标签让它们产生引力。拖拽、缩放，或随机选择一个坐标。</p></div>
+        <div class="atlas-legend"><span><i></i>长文 Article</span><span><i class="note-dot"></i>闪念 Note</span><span>{tags.length} 个主题</span></div>
+      </div>
+      <div class="atlas-shell">
+        <div class="atlas-overlay" aria-hidden="true"></div>
+        <canvas id="atlas-canvas" tabindex="0" aria-label="可交互内容关系图。使用下方内容索引也可以访问全部文章和笔记。"></canvas>
+        <div class="atlas-controls">
+          <button type="button" data-atlas-filter="all" class="is-active">全部</button>
+          <button type="button" data-atlas-filter="blog">长文</button>
+          <button type="button" data-atlas-filter="notes">闪念</button>
+          <button type="button" data-atlas-reset aria-label="重置视图"><Icon name="reset" size={13} />复位</button>
+          <button type="button" data-atlas-random><Icon name="sparkles" size={13} />随机信号</button>
+        </div>
+        <div class="atlas-controls" style="top:auto;bottom:16px;right:18px;left:auto">
+          <button type="button" data-atlas-zoom-out aria-label="缩小">−</button><button type="button" data-atlas-zoom-in aria-label="放大">＋</button>
+        </div>
+        <div class="atlas-hint">DRAG TO MOVE · SCROLL TO ZOOM · CLICK TO OPEN</div>
+        <div class="atlas-tooltip" data-atlas-tooltip><small data-tooltip-kind></small><h3 data-tooltip-title></h3><p data-tooltip-description></p><a href="#">读取这个信号 <Icon name="arrow-right" size={13} /></a></div>
+      </div>
+      <div class="atlas-index"><div class="atlas-stat"><strong>{data.length}</strong><span>CONTENT NODES</span></div><div class="atlas-stat"><strong>{tags.length}</strong><span>TAG FREQUENCIES</span></div><div class="atlas-stat"><strong>{connections}</strong><span>TAG CONNECTIONS</span></div><div class="atlas-stat"><strong>∞</strong><span>POSSIBLE PATHS</span></div></div>
+      <details class="panel" style="margin-top:24px"><summary style="cursor:pointer;font-size:.82rem;color:var(--muted)">使用可访问的内容索引（{data.length} 个坐标）</summary><div class="archive-list" style="margin-top:20px">{data.map((item) => <div class="archive-item"><span class="archive-kind">{item.kind === 'blog' ? '长文' : '闪念'}</span><h3><a href={item.url}>{item.title}</a></h3><span></span></div>)}</div></details>
+    </div>
+  </section>
+  <script id="atlas-data" type="application/json" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')}></script>
+  <script>
+    import { initAtlas } from '../scripts/atlas';
+    initAtlas();
+    document.addEventListener('astro:page-load', initAtlas);
+  </script>
+</BaseLayout>

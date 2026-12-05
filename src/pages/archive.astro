@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getPosts, getNotes, groupByYear, postUrl, noteUrl, formatDate } from '../utils/content';
+const [posts, notes] = await Promise.all([getPosts(), getNotes()]);
+const all = [...posts, ...notes].sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const years = groupByYear(all);
+---
+<BaseLayout title="时间档案" description="按年份浏览全部文章与笔记，回看一条持续生长的时间线。">
+  <header class="page-hero" data-ghost="Archive"><div class="container"><span class="kicker"><b>04</b> Chronological archive / 时间档案</span><h1>沿着<em>时间。</em></h1><p>{all.length} 个内容坐标，按发生的时间排列。写作是与过去的自己对话。</p></div></header>
+  <div class="archive-wrap"><div class="container">
+    {years.map(([year, items]) => <section class="archive-year" data-reveal><h2 class="archive-year__title">{year}</h2><div class="archive-list">
+      {items.map((item) => <article class="archive-item"><time datetime={item.data.pubDate.toISOString()}>{formatDate(item.data.pubDate).slice(5)}</time><h3><a href={item.collection === 'blog' ? postUrl(item) : noteUrl(item)}>{item.data.title}</a></h3><span class="archive-kind">{item.collection === 'blog' ? '长文' : '闪念'}</span></article>)}
+    </div></section>)}
+    {all.length === 0 && <div class="empty-state"><Icon name="calendar" size={32} /><h3>时间线还没有开始</h3><p>发布第一篇内容后，它会出现在这里。</p></div>}
+  </div></div>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import NoteCard from '../../components/NoteCard.astro';
+import Callout from '../../components/Callout.astro';
+import Comments from '../../components/Comments.astro';
+import { getNotes, noteUrl, formatDate, excerpt, contentKey } from '../../utils/content';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+const { note } = Astro.props;
+const { Content } = await render(note);
+const notes = await getNotes();
+const related = notes.filter((item) => item.id !== note.id && item.data.tags.some((tag) => note.data.tags.includes(tag))).slice(0, 3);
+const key = contentKey(note);
+---
+<BaseLayout title={note.data.title} description={note.data.description || excerpt(note.body, 150)} type="article" publishedTime={note.data.pubDate}>
+  <article class="reading-page">
+    <header class="reading-hero" style="padding-bottom:26px">
+      <div class="post-card__meta" style="justify-content:center"><span class="note-mood" style={`--note-accent:var(--accent-${note.data.accent})`}><i></i>{note.data.mood} / FRAGMENT</span></div>
+      <h1 style="font-size:clamp(2.4rem,5vw,4.2rem)">{note.data.title}</h1>
+      <div class="reading-hero__meta"><span><Icon name="calendar" size={14} />{formatDate(note.data.pubDate, true)}</span><span>#{note.data.tags.join(' · #')}</span></div>
+    </header>
+    <div class="narrow" style="padding-bottom:40px">
+      <div class="prose" style="font-size:var(--reading-size)" data-reading-article data-reading-title={note.data.title} data-reading-kind="note" data-reading-key={key}><Content components={{ Callout }} /></div>
+      <div class="article-end">
+        <div class="article-actions" style="margin-bottom:24px">
+          <button class="icon-button" type="button" data-bookmark={key} data-title={note.data.title} data-url={noteUrl(note)} aria-label="收藏笔记"><Icon name="bookmark" size={17} /></button>
+          <button class="icon-button" type="button" data-share aria-label="分享笔记"><Icon name="share" size={17} /></button>
+          <a class="icon-button" href="/notes" aria-label="返回笔记列表"><Icon name="arrow-left" size={17} /></a>
+        </div>
+        <div class="article-support"><button class="like-button" type="button" data-like={key} aria-pressed="false"><Icon name="heart" size={17} /><span data-like-label>产生共鸣</span></button><p>闪念不必完整，它已经是思考的一部分。</p></div>
+      </div>
+    </div>
+  </article>
+  {related.length > 0 && <section class="related-section"><div class="container"><div class="section-head"><div class="section-heading"><span class="kicker">Connected fragments</span><h2>相关闪念</h2></div></div><div class="notes-wall">{related.slice(0, 3).map((item) => <NoteCard note={item} />)}</div></div></section>}
+  <section class="comments-section narrow" aria-label="评论区"><Comments path={`/notes/${note.id}/`} title={note.data.title} /></section>
+  <div class="reading-dock" data-reading-dock><button type="button" data-focus-mode aria-label="专注模式"><Icon name="focus" size={17} /></button><button type="button" data-read-aloud aria-label="朗读笔记"><Icon name="play" size={17} /></button><span class="dock-divider"></span><span class="reading-progress-label" data-progress-label>0%</span></div>
+</BaseLayout>
+<script>
+  const syncLikes = () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-like]');
+    if (!button) return;
+    const key = button.dataset.like || '';
+    try {
+      const likes = JSON.parse(localStorage.getItem('sj-likes-v1') || '[]') as Array<string | { key: string }>;
+      const active = likes.some((entry) => typeof entry === 'string' ? entry === key : entry.key === key);
+      button.classList.toggle('is-liked', active);
+      button.setAttribute('aria-pressed', String(active));
+      const label = button.querySelector('[data-like-label]');
+      if (label) label.textContent = active ? '已产生共鸣' : '产生共鸣';
+    } catch {}
+  };
+  syncLikes();
+  document.addEventListener('astro:page-load', syncLikes);
+</script>

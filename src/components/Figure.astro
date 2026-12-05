@@ -1,0 +1,9 @@
+---
+interface Props { src: string; alt: string; caption?: string; }
+const { src, alt, caption } = Astro.props;
+---
+<figure class="figure"><img src={src} alt={alt} loading="lazy" decoding="async" />{caption && <figcaption>{caption}</figcaption>}</figure>
+<style>
+  .figure { margin-block: 2em; }
+  figcaption { margin-top: 10px; text-align: center; color: var(--faint); font-size: .75rem; }
+</style>

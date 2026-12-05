@@ -1,0 +1,91 @@
+---
+import '@waline/client/style';
+interface Props { path: string; title: string; }
+const { path, title } = Astro.props;
+---
+<section class="comments-card" data-comments data-comment-path={path} data-comment-title={title}>
+  <div class="comments-heading"><span class="eyebrow"><b>06</b> COMMENTS / 留言</span><h2>留下你的想法</h2><p>讨论内容由 Waline 托管；昵称必填，邮箱与网址可选。</p></div>
+  <div class="waline-host" data-waline-host aria-live="polite"><div class="comments-loading">评论区即将加载…</div></div>
+  <noscript><p class="comments-noscript">启用 JavaScript 后可查看和发表评论。</p></noscript>
+</section>
+<script>
+  import { init } from '@waline/client';
+  import type { WalineInstance } from '@waline/client';
+
+  let instance: WalineInstance | null = null;
+  let observer: IntersectionObserver | null = null;
+  let activeHost: HTMLElement | null = null;
+  let themeObserver: MutationObserver | null = null;
+
+  const syncTheme = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const root = activeHost?.querySelector<HTMLElement>('[data-waline]');
+    if (root) {
+      root.classList.toggle('wl-dark', dark);
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    }
+  };
+
+  const destroy = () => {
+    observer?.disconnect();
+    observer = null;
+    themeObserver?.disconnect();
+    themeObserver = null;
+    try { instance?.destroy(); } catch { /* already destroyed */ }
+    instance = null;
+    activeHost = null;
+  };
+
+  const mount = async (card: HTMLElement) => {
+    if (instance || activeHost === card) return;
+    const host = card.querySelector<HTMLElement>('[data-waline-host]');
+    if (!host) return;
+    activeHost = card;
+    host.innerHTML = '';
+    try {
+      instance = init({
+        el: host,
+        serverURL: 'https://waline.xc4h.qzz.io/',
+        path: card.dataset.commentPath || location.pathname,
+        lang: 'zh-CN',
+        dark: '[data-theme="dark"]',
+        meta: ['nick', 'mail', 'link'],
+        requiredMeta: ['nick'],
+        pageSize: 10,
+        wordLimit: [3, 2000],
+        pageview: false,
+        comment: true,
+        search: false,
+        reaction: false,
+        emoji: ['//unpkg.com/@waline/emojis@1.2.0/weibo'],
+        locale: { placeholder: '说点什么吧，支持 Markdown 语法…' },
+      });
+      syncTheme();
+      themeObserver = new MutationObserver(syncTheme);
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch (error) {
+      host.innerHTML = '<p class="comments-error">评论暂时无法加载，请稍后刷新重试，或通过 GitHub 与我交流。</p>';
+      console.warn('Waline failed to initialize', error);
+    }
+  };
+
+  const setup = () => {
+    destroy();
+    const card = document.querySelector<HTMLElement>('[data-comments]');
+    if (!card) return;
+    if (!('IntersectionObserver' in window)) { void mount(card); return; }
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer?.disconnect();
+        observer = null;
+        const idle = window.requestIdleCallback || ((callback: IdleRequestCallback) => window.setTimeout(() => callback({ didTimeout: false, timeRemaining: () => 0 }), 120));
+        idle(() => void mount(card), { timeout: 1200 });
+      }
+    }, { rootMargin: '350px' });
+    observer.observe(card);
+  };
+
+  document.addEventListener('astro:before-swap', destroy);
+  document.addEventListener('astro:page-load', setup);
+  setup();
+</script>

@@ -1,0 +1,71 @@
+---
+title: "写作组件示例：让重点拥有合适的形状"
+description: "展示 Markdown、MDX 提示框、代码高亮、表格与图片说明的写法。这是一篇给未来自己的排版参考。"
+pubDate: 2026-09-22
+tags: [Astro, 写作, 效率]
+category: 使用指南
+accent: coral
+---
+
+普通 Markdown 已经足以完成大多数文章。但当内容需要特别提醒、引用或图片说明时，少量语义化组件可以让重点更清楚。
+
+## 提示框
+
+将文件后缀改为 `.mdx`，就可以直接在正文中使用组件：
+
+<Callout type="note" title="一条普通笔记">
+这里适合放置补充背景、术语解释或延伸说明。
+</Callout>
+
+<Callout type="tip" title="一个小建议">
+摘要字段会同时用于卡片、搜索与 SEO，请尽量写得准确。
+</Callout>
+
+<Callout type="warning" title="请注意">
+修改内容集合字段后，需要重新运行构建，并检查旧文章是否缺少必填字段。
+</Callout>
+
+## 代码与高亮
+
+代码块会根据当前明暗主题显示对应配色。顶部语言标记让读者知道代码的上下文。
+
+```ts
+const frequencies = ['设计', '代码', '好奇心'] as const;
+
+function tune(signal: string) {
+  return frequencies.includes(signal as never)
+    ? `正在接收：${signal}`
+    : '等待新的信号';
+}
+```
+
+对于 shell 命令，建议标明 `bash` 或 `powershell`，并避免在文档中写入任何真实密钥。
+
+## 表格
+
+| 内容类型 | 目录 | 主要用途 |
+| --- | --- | --- |
+| 长文 | `src/content/blog` | 教程、研究、完整思考 |
+| 闪念 | `src/content/notes` | 灵感、摘录、问题 |
+| 封面 | `src/components/CoverArt.astro` | 生成抽象 SVG 封面 |
+
+## 引用与列表
+
+> 排版的目标不是让读者注意到排版，而是让他们忘记排版，专心理解内容。
+
+写作时可以按以下顺序检查：
+
+1. 标题是否准确描述内容；
+2. 摘要是否提供了额外信息；
+3. 段落是否过长；
+4. 代码是否可以直接阅读；
+5. 链接是否具有明确上下文；
+6. 移动端表格与代码是否可以横向滚动。
+
+## 图片说明
+
+如果使用外部图片或本地图片，请始终提供有意义的 `alt`。装饰性封面可以使用空替代文本，避免屏幕阅读器重复读取无意义信息。
+
+<Figure src="/og-default.svg" alt="Xiaochen004hao 博客的默认分享图" caption="Figure 组件会为图片添加居中的说明文字。" />
+
+最后，组件应该服务于内容。如果一个提示框只是为了让页面看起来更丰富，那它或许并不需要存在。

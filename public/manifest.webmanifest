@@ -1,0 +1,14 @@
+{
+  "name": "Xiaochen004hao 的博客",
+  "short_name": "XC Blog",
+  "description": "xiaochen004hao 的个人博客与数字花园：编程、开源、Scratch 扩展与日常思考",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f2f2",
+  "theme_color": "#377585",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/xc-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/xc-avatar.png", "sizes": "320x320", "type": "image/png", "purpose": "any" }
+  ]
+}

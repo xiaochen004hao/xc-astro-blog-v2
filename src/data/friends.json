@@ -1,0 +1,68 @@
+{
+	"categories": [
+		{
+			"id": "common-links",
+			"title": "朋友们",
+			"description": "随机排列，每次刷新都会看到不同的顺序。",
+			"links": [
+				{
+					"name": "Xiaochen004hao",
+					"description": "一个小萌新（也许是苦力怕）",
+					"url": "https://blog.xc4h.qzz.io/",
+					"avatar": "https://blog.xc4h.qzz.io/icon.svg",
+					"siteshot": "https://blog.xc4h.qzz.io/siteshot.png"
+				},
+				{
+					"name": "清羽飞扬",
+					"description": "柳影曳曳，清酒孤灯，扬笔撒墨，心境如霜",
+					"url": "https://blog.liushen.fun/",
+					"avatar": "https://blog.liushen.fun/info/avatar.ico",
+					"siteshot": "https://blog.liushen.fun/info/siteshot.jpg"
+				},
+				{
+					"name": "时歌的博客",
+					"description": "理解以真实为本，但真实本身并不会自动呈现",
+					"url": "https://www.lapis.cafe/",
+					"avatar": "https://www.lapis.cafe/avatar.webp",
+					"siteshot": ""
+				},
+				{
+					"name": "AirTouchの小站",
+					"description": "Stay Hungry, Stay Foolish",
+					"url": "https://www.xsl.im/",
+					"avatar": "https://www.xsl.im/avatar.webp",
+					"siteshot": ""
+				},
+				{
+					"name": "Exyone Blog",
+					"description": "一隅藏天地，流水遇知音。",
+					"url": "https://exyon.ee/",
+					"avatar": "",
+					"siteshot": ""
+				},
+				{
+					"name": "bbb-lsy07",
+					"description": "科技激荡人文，洞见智慧本真。",
+					"url": "https://blog.tsoo.net/",
+					"avatar": "https://blog.tsoo.net/upload/lsyb.png",
+					"siteshot": ""
+				}
+			]
+		}
+	],
+	"siteInfo": {
+		"name": "Xiaochen004hao",
+		"description": "一个小萌新（也许是苦力怕）",
+		"url": "https://blog.xc4h.qzz.io/",
+		"avatar": "https://blog.xc4h.qzz.io/icon.svg",
+		"siteshot": "https://blog.xc4h.qzz.io/siteshot.png"
+	},
+	"changeLog": [],
+	"requirements": [
+		"已在贵站中添加本站相关友链信息",
+		"网站最好拥有独立域名，当然也可以是免费子域名，但不要太夸张",
+		"至少五篇原创文章，且最近半年有更新，当然越多越好了（",
+		"内容健康向上，不违反法律法规",
+		"不接受广告、推广、销售等商业性质的友链"
+	]
+}

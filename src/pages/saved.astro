@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+<BaseLayout title="我的阅读空间" description="仅保存在当前设备的收藏、阅读历史与共鸣记录。可随时导出或清除。" noindex>
+  <header class="page-hero" style="padding-bottom:42px"><div class="container"><span class="kicker">Personal library / 本地阅读空间</span><h1>你的<em>收藏。</em></h1><p>没有账号，没有追踪。收藏、阅读进度与共鸣只存储在当前浏览器；清除浏览器数据会同时移除它们。</p></div></header>
+  <section class="container saved-layout" data-saved-app>
+    <aside>
+      <div class="saved-tabs" role="tablist" aria-label="阅读记录类型">
+        <button type="button" data-library-tab="bookmarks" class="is-active" role="tab" aria-selected="true"><span>我的收藏</span><small data-library-count>0</small></button>
+        <button type="button" data-library-tab="history" role="tab" aria-selected="false"><span>阅读历史</span><small>HISTORY</small></button>
+        <button type="button" data-library-tab="likes" role="tab" aria-selected="false"><span>产生共鸣</span><small>LIKES</small></button>
+      </div>
+      <div class="saved-data-actions"><button class="button button--ghost" type="button" data-export-library><Icon name="download" size={15} />导出 JSON</button><button class="button button--ghost" type="button" data-clear-library><Icon name="trash" size={15} />清空本地记录</button></div>
+    </aside>
+    <div>
+      <div class="saved-list" data-library-list></div>
+      <div class="empty-state" data-library-empty><Icon name="bookmark" size={32} /><h3>这里还没有收藏</h3><p>浏览文章或笔记时点击书签图标，就能把信号留在当前设备。</p><a class="button button--primary" href="/writing" style="margin-top:24px">去发现内容</a></div>
+    </div>
+  </section>
+</BaseLayout>

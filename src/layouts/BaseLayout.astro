@@ -1,0 +1,186 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  noindex?: boolean;
+  bodyClass?: string;
+}
+const {
+  title,
+  description = site.description,
+  type = 'website',
+  publishedTime,
+  noindex = false,
+  bodyClass = '',
+} = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site || Astro.url);
+const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href);
+const currentNav = site.nav.find((item) => isActive(item.href));
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-base={import.meta.env.BASE_URL}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author.name} />
+    <meta name="keywords" content="Astro, 博客, 数字花园, 前端, 设计, 笔记, 知识图谱" />
+    <meta name="theme-color" content="#f2f2f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171717" />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/xc-logo.svg" />
+    <link rel="alternate icon" type="image/png" href="/xc-avatar.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} RSS`} href="/rss.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og-default.svg', Astro.site || Astro.url)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    <script is:inline>
+      (() => {
+        document.addEventListener('click', (event) => {
+          const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+          if (!anchor) return;
+          document.documentElement.style.setProperty('--wave-x', `${event.clientX || innerWidth / 2}px`);
+          document.documentElement.style.setProperty('--wave-y', `${event.clientY || 80}px`);
+        }, { capture: true });
+        try {
+          document.documentElement.classList.add('js');
+          const saved = localStorage.getItem('sj-theme');
+          const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#171717' : '#f2f2f2');
+        } catch {}
+      })();
+    </script>
+    <ClientRouter fallback="animate" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="grid-glow" data-grid-glow aria-hidden="true"></div>
+    <canvas class="dust-canvas" data-dust aria-hidden="true"></canvas>
+    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
+    <header class="site-header" data-site-header>
+      <div class="header-shell">
+        <a class="brand" href="/" aria-label={`${site.name}首页`}>
+          <span class="brand-mark brand-mark--image" aria-hidden="true"><img src={site.logo} alt="" width="31" height="31" /></span>
+          <span class="brand-text"><strong><span class="brand-name-full">{site.name}</span><span class="brand-name-short">XC 的博客</span></strong><small>{site.latinName}</small></span>
+        </a>
+        <nav class="main-nav" aria-label="主导航">
+          {site.nav.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}><span>{item.code}</span>{item.label}</a>)}
+        </nav>
+        <div class="header-actions">
+          <button class="search-trigger" type="button" data-open-search aria-label="搜索文章和笔记">
+            <Icon name="search" size={16} /><span>搜索档案…</span><kbd>⌘K</kbd>
+          </button>
+          <a class="icon-button" href="/saved" aria-label="我的收藏与阅读历史" title="我的阅读空间"><Icon name="bookmark" size={17} /></a>
+          <button class="icon-button" type="button" data-theme-toggle aria-label="切换深浅主题" title="切换主题">
+            <span data-theme-icon><Icon name="moon" size={17} /></span>
+          </button>
+          <button class="icon-button menu-toggle" type="button" data-menu-toggle aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-nav"><Icon name="menu" size={19} /></button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="移动导航">
+      {site.nav.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}<span>{item.code} / {item.en}</span></a>)}
+      <a href="/saved">我的阅读空间<span>LOCAL</span></a>
+    </nav>
+
+    <main id="main" tabindex="-1" data-section={currentNav?.en || 'Home'}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-marquee" aria-hidden="true"><div class="footer-marquee__track"><span>KEEP CURIOUS <i>✦</i> KEEP CREATING <i>✦</i> 保持好奇，保持热爱 <i>✦</i></span><span>KEEP CURIOUS <i>✦</i> KEEP CREATING <i>✦</i> 保持好奇，保持热爱 <i>✦</i></span></div></div>
+      <div class="container footer-main">
+        <div class="footer-intro" data-reveal>
+          <img class="footer-avatar" src={site.avatar} alt={`${site.author.name} 的头像`} width="76" height="76" loading="lazy" />
+          <div><span class="eyebrow">THANKS FOR READING</span><h2>下次再见，<br /><em>继续保持好奇。</em></h2></div>
+        </div>
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="/"><span class="brand-mark brand-mark--image"><img src={site.logo} alt="" width="31" height="31" loading="lazy" /></span><span class="brand-text"><strong>{site.name}</strong><small>XIAOCHEN004HAO · BLOG</small></span></a>
+            <p>{site.description}</p>
+            <div class="footer-clock" data-footer-clock>LOCAL TIME · --:--:--</div>
+          </div>
+          <div class="footer-col">
+            <h3>EXPLORE / 探索</h3>
+            <a href="/writing">长文 Writing</a>
+            <a href="/notes">闪念 Notes</a>
+            <a href="/atlas">星图 Atlas</a>
+            <a href="/archive">归档 Archive</a>
+            <a href="/friends">友人 Friends</a>
+          </div>
+          <div class="footer-col">
+            <h3>CONNECT / 连接</h3>
+            <a href={site.author.github} target="_blank" rel="noopener noreferrer">GitHub <Icon name="arrow-up-right" size={12} /></a>
+            <a href={site.author.bilibili} target="_blank" rel="noopener noreferrer">Bilibili <Icon name="arrow-up-right" size={12} /></a>
+            <a href={`mailto:${site.author.email}`}>Email <Icon name="arrow-up-right" size={12} /></a>
+            <a href={site.author.githubProject} target="_blank" rel="noopener noreferrer">XChatGPT <Icon name="arrow-up-right" size={12} /></a>
+            <a href="/rss.xml">RSS <Icon name="rss" size={12} /></a>
+          </div>
+          <div class="footer-status">
+            <div class="footer-status__top"><span class="live-dot"></span>花园正在缓慢生长</div>
+            <p>STATICALLY GENERATED · NO TRACKING<br />保持好奇，记录每一束微光。</p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} {site.author.name} · MADE WITH ASTRO & CURIOSITY</span>
+          <span><a href={site.originalUrl} target="_blank" rel="noopener noreferrer">原博客 blog.xc4h.qzz.io ↗</a></span>
+          <button type="button" data-back-top-footer><Icon name="arrow-up" size={12} />回到顶部</button>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor-layer" data-cursor-layer popover="manual" aria-hidden="true">
+      <div class="cursor-dot" data-cursor-dot></div>
+      <div class="cursor-ring" data-cursor-ring><span data-cursor-label></span></div>
+    </div>
+    <button class="back-top" type="button" data-back-top aria-label="回到顶部"><Icon name="arrow-up" size={18} /></button>
+    <div class="toast-region" data-toast-region aria-live="polite" aria-atomic="true"></div>
+    <div class="sw-update" data-sw-update role="status" aria-live="polite" hidden transition:persist="sw-update">
+      <span class="sw-update__dot" aria-hidden="true"></span>
+      <span>新版本已就绪</span>
+      <button type="button" data-sw-refresh>刷新查看</button>
+      <button type="button" class="sw-update__close" data-sw-dismiss aria-label="稍后提醒">×</button>
+    </div>
+
+    <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+      <div class="command-input-wrap">
+        <Icon name="search" size={20} />
+        <input class="command-input" type="search" data-command-input placeholder="搜索标题、正文、标签或灵感…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="command-results" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="command-results" id="command-results" data-command-results aria-live="polite">
+        <div class="search-hint">
+          <p>输入关键词，或从一个信号开始：</p>
+          <div class="quick-tags">
+            {['Astro', '设计', '前端', '效率', '思考'].map((tag) => <button class="chip" type="button" data-quick-search={tag}>{tag}</button>)}
+          </div>
+        </div>
+      </div>
+      <div class="command-footer"><span><kbd>↑↓</kbd>选择</span><span><kbd>↵</kbd>打开</span><span><kbd>ESC</kbd>关闭</span><span>LOCAL INDEX</span></div>
+    </dialog>
+
+    <script src="../scripts/main.ts"></script>
+  </body>
+</html>

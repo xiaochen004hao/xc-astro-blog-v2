@@ -1,0 +1,17 @@
+---
+import type { Post } from '../utils/content';
+import { postUrl, formatDate, readingMinutes, contentKey } from '../utils/content';
+import Icon from './Icon.astro';
+interface Props { post: Post; index?: number; }
+const { post, index = 0 } = Astro.props;
+---
+<article class="post-row" data-reveal data-post-card data-content-key={contentKey(post)}>
+  <a class="post-row__index" href={postUrl(post)} aria-hidden="true">{String(index + 1).padStart(2, '0')}</a>
+  <div class="post-row__date"><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span>{post.data.category}</span></div>
+  <div class="post-row__main">
+    <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
+    <p>{post.data.description}</p>
+    <div class="post-row__tags">{post.data.tags.slice(0, 3).map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}># {tag}</a>)}</div>
+  </div>
+  <div class="post-row__side"><span>{post.data.readingTime || readingMinutes(post.body)} MIN</span><button class="icon-button" type="button" data-bookmark={contentKey(post)} data-url={postUrl(post)} data-title={post.data.title} aria-label="收藏文章" aria-pressed="false"><Icon name="bookmark" size={16} /></button><a class="post-row__arrow" href={postUrl(post)} aria-label={`阅读 ${post.data.title}`} data-cursor="读"><Icon name="arrow-up-right" size={20} /></a></div>
+</article>

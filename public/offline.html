@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="theme-color" content="#f2f2f2">
+  <meta name="color-scheme" content="light dark">
+  <title>光暂时未抵达 · Xiaochen004hao 的博客</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('sj-theme');
+        const dark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch {}
+    })();
+  </script>
+  <style>
+    :root { color-scheme: light; --bg: #f2f2f2; --text: #263238; --muted: #68767b; --accent: #377585; --accent-ink: #f2f2f2; --line: #26323822; }
+    :root[data-theme='dark'] { color-scheme: dark; --bg: #171717; --text: #d4d4d4; --muted: #a3abad; --accent: #85e2eb; --accent-ink: #082428; --line: #ffffff22; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); font: 17px/1.9 'LXGW WenKai', 'Microsoft YaHei', system-ui, sans-serif; text-align: center; padding: 30px; transition: background .3s, color .3s; }
+    main { max-width: 500px; }
+    img { width: 76px; height: 76px; margin-bottom: 26px; }
+    .offline-code { color: var(--accent); font: 11px/1.5 'JetBrains Mono', monospace; letter-spacing: .18em; }
+    h1 { margin: 14px 0; font-size: clamp(28px, 6vw, 38px); letter-spacing: -.04em; }
+    p { color: var(--muted); margin: 16px 0 28px; }
+    .offline-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    a, button { display: inline-block; padding: 11px 22px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 600 15px/1.5 inherit; text-decoration: none; cursor: pointer; }
+    a.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    button:hover, a:hover { border-color: var(--accent); }
+    .offline-status { margin-top: 24px; font: 11px/1.7 'JetBrains Mono', monospace; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/xc-logo.svg" alt="">
+    <div class="offline-code">CONNECTION LOST / 离线阅读</div>
+    <h1>光暂时没有抵达</h1>
+    <p>网络连接暂时中断。你仍可以浏览已经访问过的页面，或稍后重试连接。</p>
+    <div class="offline-actions"><a class="primary" href="/">回到博客首页</a><button type="button" data-retry>重新连接</button></div>
+    <div class="offline-status" data-status>正在检查网络状态…</div>
+  </main>
+  <script>
+    const root = document.documentElement;
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const syncTheme = () => {
+      let saved = null;
+      try { saved = localStorage.getItem('sj-theme'); } catch {}
+      const dark = saved ? saved === 'dark' : media.matches;
+      root.dataset.theme = dark ? 'dark' : 'light';
+      meta.content = dark ? '#171717' : '#f2f2f2';
+    };
+    syncTheme();
+    media.addEventListener('change', syncTheme);
+    addEventListener('storage', event => { if (event.key === 'sj-theme') syncTheme(); });
+    document.querySelector('[data-retry]').addEventListener('click', () => location.reload());
+    addEventListener('online', () => location.reload());
+    const updateStatus = () => {
+      document.querySelector('[data-status]').textContent = navigator.onLine ? '网络已恢复，正在重新连接…' : 'OFFLINE · 已缓存的页面仍可阅读';
+      if (navigator.onLine) setTimeout(() => location.reload(), 700);
+    };
+    addEventListener('offline', updateStatus);
+    addEventListener('online', updateStatus);
+    updateStatus();
+  </script>
+</body>
+</html>

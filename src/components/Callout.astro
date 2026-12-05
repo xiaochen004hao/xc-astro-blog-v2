@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+interface Props { type?: 'note' | 'tip' | 'warning' | 'quote'; title?: string; }
+const { type = 'note', title } = Astro.props;
+const icons = { note: 'sparkles', tip: 'check', warning: 'alert', quote: 'mail' };
+---
+<aside class:list={['callout', `callout--${type}`]} role={type === 'warning' ? 'note' : undefined}>
+  <span class="callout__icon"><Icon name={icons[type]} size={19} /></span>
+  <div>{title && <strong>{title}</strong>}<slot /></div>
+</aside>
+<style>
+  .callout--warning { border-color: color-mix(in srgb, var(--accent-amber) 35%, transparent); background: color-mix(in srgb, var(--accent-amber) 9%, transparent); }
+  .callout--warning .callout__icon { color: var(--accent-amber); }
+  .callout--quote { font-family: var(--font-serif); }
+</style>

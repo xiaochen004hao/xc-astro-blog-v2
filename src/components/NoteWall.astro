@@ -1,0 +1,12 @@
+---
+import type { Note } from '../utils/content';
+import NoteCard from './NoteCard.astro';
+interface Props { notes: Note[]; limit?: number; }
+const { notes, limit = 6 } = Astro.props;
+const items = notes.slice(0, limit);
+const columns = [[], [], []] as Note[][];
+items.forEach((note, index) => columns[index % 3].push(note));
+---
+<div class="notes-wall">
+  {columns.map((column, columnIndex) => <div class="notes-col" style={`--ci:${columnIndex}`}>{column.map((note, index) => <NoteCard note={note} index={columnIndex * 2 + index} compact />)}</div>)}
+</div>

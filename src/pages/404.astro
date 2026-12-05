@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+<BaseLayout title="信号丢失 · 404" noindex>
+  <section class="error-page"><div><div class="error-code">404</div><div class="error-content"><span class="kicker" style="justify-content:center">SIGNAL NOT FOUND</span><h1>这颗星球不在星图上。</h1><p>链接可能已经移动，或这段信号从未存在。<br />让我们重新回到有光的地方。</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="button button--primary" href="/">回到首页 <Icon name="arrow-right" size={16} /></a><a class="button button--ghost" href="/atlas">打开知识星图</a></div></div></div></section>
+</BaseLayout>

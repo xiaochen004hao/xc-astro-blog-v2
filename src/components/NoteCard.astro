@@ -1,0 +1,31 @@
+---
+import type { Note } from '../utils/content';
+import { noteUrl, formatDate, excerpt, contentKey } from '../utils/content';
+import Icon from './Icon.astro';
+
+interface Props { note: Note; index?: number; compact?: boolean; }
+const { note, index = 0, compact = false } = Astro.props;
+const key = contentKey(note);
+---
+<article
+  class:list={['note-card', 'signal-card', { 'note-card--compact': compact }]}
+  data-reveal
+  data-note-card
+  data-mood={note.data.mood}
+  data-search={`${note.data.title} ${note.data.description || ''} ${note.data.tags.join(' ')} ${excerpt(note.body, 400)}`}
+  style={`--delay:${Math.min(index * 55, 330)}ms;--note-accent:var(--accent-${note.data.accent})`}
+>
+  <div class="note-card__top">
+    <span class="note-mood"><i></i>{note.data.mood}</span>
+    <time datetime={note.data.pubDate.toISOString()}>{formatDate(note.data.pubDate)}</time>
+  </div>
+  <h3><a href={noteUrl(note)}>{note.data.title}</a></h3>
+  <p>{note.data.description || excerpt(note.body, compact ? 80 : 150)}</p>
+  <div class="note-card__bottom">
+    <div class="note-card__tags">{note.data.tags.slice(0, 3).map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}</div>
+    <div class="note-card__actions">
+      <button class="icon-button" type="button" data-bookmark={key} data-url={noteUrl(note)} data-title={note.data.title} aria-label="收藏笔记" aria-pressed="false"><Icon name="bookmark" size={15} /></button>
+      <a class="note-card__link" href={noteUrl(note)} aria-label={`阅读笔记：${note.data.title}`}><Icon name="arrow-right" size={17} /></a>
+    </div>
+  </div>
+</article>

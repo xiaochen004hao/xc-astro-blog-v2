@@ -1,0 +1,25 @@
+---
+import { accentMap, type Accent } from '../data/site';
+interface Props { seed: string; accent?: Accent; label?: string; class?: string; eager?: boolean; title?: string; compact?: boolean; }
+const { seed, accent = 'teal', label = 'XC BLOG / ARCHIVE', class: className = '', title = '', compact = false } = Astro.props;
+let hash = 0;
+for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+const hue = { teal: 174, blue: 217, violet: 259, amber: 39, coral: 338 }[accent];
+const variant = hash % 5;
+const shortTitle = title || label;
+const safeTitle = shortTitle.length > 22 ? `${shortTitle.slice(0, 21)}…` : shortTitle;
+const words = safeTitle.split(/\s+/);
+const lineBreak = Math.ceil(words.length / 2);
+const titleLines = words.length > 3 ? [words.slice(0, lineBreak).join(' '), words.slice(lineBreak).join(' ')] : [safeTitle];
+---
+<div class:list={['cover-art', { 'cover-art--compact': compact }, className]} style={`--cover-hue:${hue};--cover-accent:${accentMap[accent]}`} role="img" aria-label={`${shortTitle} 的生成式档案封面`} data-cover>
+  <div class="cover-art__wash"></div>
+  <div class="cover-art__grid"></div>
+  <span class="cover-art__index">XC / {String(hash % 99).padStart(2, '0')}</span>
+  <span class="cover-art__category">{label}</span>
+  <div class:list={['cover-art__geometry', `cover-art__geometry--${variant}`]} aria-hidden="true">
+    <i></i><i></i><i></i><b></b>
+  </div>
+  <div class="cover-art__title">{titleLines.map((line) => <span>{line}</span>)}</div>
+  <span class="cover-art__foot">CODE · CURIOSITY · CREATION <span>✦</span></span>
+</div>

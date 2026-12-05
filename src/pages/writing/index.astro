@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, getNotes, collectTags } from '../../utils/content';
+
+const [posts, notes] = await Promise.all([getPosts(), getNotes()]);
+const tags = collectTags(posts, notes);
+const activeTag = Astro.url.searchParams.get('tag') || '';
+const totalWords = posts.reduce((sum, post) => sum + (post.body || '').length, 0);
+---
+<BaseLayout title="长文" description="关于前端、设计、开源与思考的完整文章。每一篇都是一次深入的信号捕获。">
+  <header class="page-hero" data-ghost="Writing">
+    <div class="container page-hero__grid">
+      <div><span class="kicker"><b>01</b> Writing archive / 长文档案</span><h1>把思考，<em>写深。</em></h1><p>完整的教程、踩坑记录与设计思考。不追求更新速度，只希望每篇文章在未来仍值得打开。</p></div>
+      <div class="page-stats"><div class="page-stat"><strong>{posts.length}</strong><span>ARTICLES</span></div><div class="page-stat"><strong>{Math.max(1, Math.round(totalWords / 500))}</strong><span>MINUTES</span></div><div class="page-stat"><strong>{tags.length}</strong><span>TOPICS</span></div></div>
+    </div>
+  </header>
+  <section class="explorer" data-explorer data-limit="12">
+    <div class="container">
+      <div class="filter-bar">
+        <div class="filter-search"><Icon name="search" size={15} /><input type="search" data-explorer-search placeholder="在长文中筛选…" aria-label="筛选文章" /></div>
+        <div class="filter-chips">
+          <button class="chip" type="button" data-filter-tag="" aria-pressed={!activeTag}>全部 <small>{posts.length}</small></button>
+          {tags.slice(0, 8).map((tag) => <button class="chip" type="button" data-filter-tag={tag.name} aria-pressed={activeTag === tag.name}>{tag.name} <small>{tag.postCount}</small></button>)}
+        </div>
+        <div class="toolbar">
+          <span class="result-count" data-result-count aria-live="polite">{posts.length} 个信号</span>
+          <select class="chip" data-sort aria-label="排序方式"><option value="newest">最新优先</option><option value="oldest">最早优先</option><option value="title">按标题</option></select>
+          <div class="view-switch" aria-label="列表视图"><button type="button" data-view="grid" class="is-active" aria-label="网格视图"><Icon name="grid" size={15} /></button><button type="button" data-view="list" aria-label="列表视图"><Icon name="list" size={15} /></button></div>
+        </div>
+      </div>
+      <div class="post-grid" data-explorer-items>
+        {posts.map((post, index) => <div data-explorer-item data-content-key={`blog:${post.id}`} data-date={post.data.pubDate.toISOString()} data-title={post.data.title} data-tags={post.data.tags.join('|')} data-search={`${post.data.title} ${post.data.description} ${post.data.category} ${post.data.tags.join(' ')} ${post.body}`}><PostCard post={post} index={index} /></div>)}
+      </div>
+      <div class="empty-state" data-empty-state hidden><Icon name="search" size={32} /><h3>这一频段暂时没有信号</h3><p>换一个关键词或清除标签筛选试试。</p></div>
+      <div style="text-align:center;margin-top:38px"><button class="button button--ghost" type="button" data-load-more hidden>加载更多</button></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  [data-explorer-items].is-list { grid-template-columns: 1fr; gap: 14px; }
+  [data-explorer-items].is-list :global([data-explorer-item]) { display: contents; }
+  [data-explorer-items].is-list :global(.post-card) { display: grid; grid-template-columns: 250px 1fr; }
+  [data-explorer-items].is-list :global(.post-card__cover) { aspect-ratio: 1.75; border-bottom: 0; border-right: 1px solid var(--line); }
+  [data-explorer-items].is-list :global(.post-card__desc) { -webkit-line-clamp: 1; }
+  @media(max-width:650px){[data-explorer-items].is-list :global(.post-card){grid-template-columns:1fr}.is-list :global(.post-card__cover){border-right:0;border-bottom:1px solid var(--line)}}
+</style>

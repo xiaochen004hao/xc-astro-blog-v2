@@ -1,0 +1,44 @@
+---
+import type { Post } from '../utils/content';
+import { postUrl, formatDate, readingMinutes, contentKey } from '../utils/content';
+import CoverArt from './CoverArt.astro';
+import Icon from './Icon.astro';
+
+interface Props { post: Post; featured?: boolean; index?: number; eager?: boolean; }
+const { post, featured = false, index = 0, eager = false } = Astro.props;
+const { data, id } = post;
+const delay = `${Math.min(index * 70, 350)}ms`;
+---
+<article
+  class:list={['post-card', 'signal-card', { 'post-card--featured': featured }]}
+  data-reveal
+  data-tilt
+  data-post-card
+  data-content-key={contentKey(post)}
+  data-search={`${data.title} ${data.description} ${data.tags.join(' ')} ${data.category}`}
+  style={`--delay:${delay}`}
+>
+  <a class="post-card__cover" href={postUrl(post)} aria-label={`阅读：${data.title}`} tabindex="-1">
+    {data.cover ? <img src={data.cover} alt={data.coverAlt || ''} loading={eager ? 'eager' : 'lazy'} decoding="async" /> : <CoverArt seed={id} title={data.title} accent={data.accent} label={data.category.toUpperCase()} />}
+    <span class="post-card__arrow"><Icon name="arrow-up-right" size={18} /></span>
+  </a>
+  <div class="post-card__body">
+    <div class="post-card__meta">
+      <a href={`/tags/${encodeURIComponent(data.tags[0] || data.category)}/`} class="category-dot" style={`--dot:var(--accent-${data.accent})`}>
+        <span></span>{data.category}
+      </a>
+      <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+    </div>
+    <h3><a href={postUrl(post)}>{data.title}</a></h3>
+    <p class="post-card__desc">{data.description}</p>
+    <div class="post-card__footer">
+      <span class="reading-time"><Icon name="clock" size={14} />{data.readingTime || readingMinutes(post.body)} 分钟</span>
+      <div class="post-card__tags">
+        {data.tags.slice(0, 2).map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
+      </div>
+      <button class="icon-button bookmark-mini" type="button" data-bookmark={contentKey(post)} data-url={postUrl(post)} data-title={data.title} aria-label="收藏文章" aria-pressed="false">
+        <Icon name="bookmark" size={16} />
+      </button>
+    </div>
+  </div>
+</article>

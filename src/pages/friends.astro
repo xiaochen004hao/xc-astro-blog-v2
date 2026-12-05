@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import friendsData from '../data/friends.json';
+import { site } from '../data/site';
+const category = friendsData.categories[0];
+const links = (category?.links || []).filter((friend) => !/xiaochen004hao/i.test(friend.url) && !/^Xiaochen004hao/i.test(friend.name));
+---
+<BaseLayout title="友人" description="xiaochen004hao 的朋友们与值得拜访的个人网站。">
+  <header class="page-hero" data-ghost="Friends"><div class="container page-hero__grid"><div><span class="kicker"><b>06</b> Friends / 友人</span><h1>在互联网上，<em>彼此相邻。</em></h1><p>{category?.description} 这些都是原博客中真实收录的友链。</p></div><div class="page-stats"><div class="page-stat"><strong>{links.length}</strong><span>FRIENDS</span></div></div></div></header>
+  <section class="container friends-wrap">
+    <div class="friends-grid">{links.map((friend, index) => <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer" data-reveal style={`--delay:${index * 60}ms`}>
+      {friend.avatar ? <img src={friend.avatar} alt="" width="58" height="58" loading="lazy" /> : <span class="friend-fallback">{friend.name.slice(0, 1)}</span>}
+      <div><h2>{friend.name}<Icon name="arrow-up-right" size={15} /></h2><p>{friend.description}</p><small>{new URL(friend.url).hostname}</small></div>
+    </a>)}</div>
+    <div class="friend-requirements panel" data-reveal><span class="eyebrow">JOIN US / 交换友链</span><h2>欢迎来做邻居</h2><p>如果想交换友链，请先在你的网站添加我的信息，再通过邮件联系我。</p><ol>{friendsData.requirements.map((item) => <li>{item}</li>)}</ol><div class="friend-reciprocal__info"><p>本站名称 <code>Xiaochen004hao 的博客</code> · 网址 <code>{site.originalUrl}</code></p><p>头像地址 <code>{new URL(site.logo, site.originalUrl).href}</code></p></div><div class="hero-actions"><button class="button button--primary" type="button" data-copy-text={site.originalUrl}>复制本站链接 <Icon name="copy" size={16} /></button><a class="button button--ghost" href={`mailto:${site.author.email}?subject=友链申请`}>邮件联系 <Icon name="mail" size={16} /></a><a class="button button--ghost" href={friendsData.siteInfo.url} target="_blank" rel="noopener">我的原博客 <Icon name="arrow-up-right" size={15} /></a></div></div>
+  </section>
+</BaseLayout>
+<style>
+  .friends-wrap { padding-block: 54px 100px; }
+  .friends-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .friend-card { display: grid; grid-template-columns: 58px 1fr; gap: 20px; padding: 26px; border: 1px solid var(--line); background: var(--surface); transition: transform .3s var(--ease-out), border-color .3s, box-shadow .3s; }
+  .friend-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow-md); }
+  .friend-card img, .friend-fallback { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: var(--bg-2); }
+  .friend-fallback { display: grid; place-items: center; color: var(--accent); font: 1.5rem var(--font-display); }
+  .friend-card h2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 1.15rem; }
+  .friend-card h2 .icon { color: var(--text-3); transition: .25s; }
+  .friend-card:hover h2 .icon { color: var(--accent); transform: translate(3px,-3px); }
+  .friend-card p { margin-top: 8px; color: var(--text-2); font-size: .9rem; line-height: 1.8; }
+  .friend-card small { display: block; margin-top: 10px; color: var(--text-3); font: 10px var(--font-mono); }
+  .friend-requirements { margin-top: 40px; }
+  .friend-requirements h2 { margin-top: 14px; font-size: 1.8rem; }
+  .friend-requirements > p { margin-top: 10px; color: var(--text-2); }
+  .friend-requirements ol { margin: 22px 0 28px; padding-left: 22px; color: var(--text-2); font-size: .9rem; line-height: 2; }
+  @media (max-width: 680px) { .friends-grid { grid-template-columns: 1fr; } .friend-card { padding: 20px; gap: 15px; } }
+</style>

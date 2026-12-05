@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, getNotes, collectTags } from '../../utils/content';
+const posts = await getPosts();
+const notes = await getNotes();
+const tags = collectTags(posts, notes);
+const max = Math.max(...tags.map((tag) => tag.count), 1);
+const total = posts.length + notes.length;
+---
+<BaseLayout title="标签频率" description="通过主题标签浏览文章与笔记，发现知识之间的连接。">
+  <header class="page-hero"><div class="container"><span class="kicker"><b>03</b> Frequency index / 主题频率</span><h1>所有<em>坐标。</em></h1><p>标签不是抽屉，而是路径。选择一个频率，查看它连接的长文与闪念。</p><div class="page-stats" style="margin-top:30px"><div class="page-stat"><strong>{tags.length}</strong><span>TAGS</span></div><div class="page-stat"><strong>{total}</strong><span>NODES</span></div></div></div></header>
+  <section class="container tags-page" style="padding-bottom:100px">
+    <div class="tag-toolbar">
+      <label class="tag-search"><Icon name="search" size={17} /><input type="search" data-tag-search placeholder="筛选标签，例如 Astro、CSS" aria-label="筛选标签" /><kbd>/</kbd></label>
+      <span class="tag-toolbar__count" data-tag-count aria-live="polite">{tags.length} 个主题坐标</span>
+    </div>
+    <div class="tag-frequency" data-tag-grid>
+      {tags.map((tag, index) => {
+        const ratio = tag.count / max;
+        const level = ratio > .72 ? 3 : ratio > .42 ? 2 : 1;
+        return (
+          <a class:list={['tag-frequency__card', `tag-frequency__card--${level}`]} href={`/tags/${encodeURIComponent(tag.name)}/`} style={`--weight:${ratio.toFixed(3)};--delay:${Math.min(index * 35, 350)}ms`} data-tag-card={tag.name.toLowerCase()} data-tag-label={tag.name} data-reveal>
+            <span class="tag-frequency__top"><span class="tag-frequency__hash">#</span><small>{String(tag.count).padStart(2, '0')} 篇内容</small></span>
+            <strong>{tag.name}</strong>
+            <span class="tag-frequency__meter" aria-hidden="true"><i style={`width:${Math.max(12, ratio * 100)}%`}></i></span>
+          </a>
+        );
+      })}
+    </div>
+    <p class="tag-empty" data-tag-empty hidden>没有找到这个标签，试试更短的关键词。</p>
+    <div class="section-head tags-atlas-link"><div class="section-heading"><span class="kicker">Explore differently</span><h2>换一种方式连接。</h2></div><a class="button button--ghost" href="/atlas">打开知识星图 <Icon name="sparkles" size={16} /></a></div>
+  </section>
+</BaseLayout>
