@@ -33,6 +33,23 @@ async function networkWithTimeout(request, milliseconds = 5000) {
   }
 }
 
+async function matchPage(request) {
+  const direct = await caches.match(request, { ignoreSearch: true });
+  if (direct) return direct;
+  const url = new URL(request.url);
+  if (!url.pathname.endsWith('/')) {
+    const slashUrl = new URL(url);
+    slashUrl.pathname += '/';
+    return caches.match(new Request(slashUrl, { method: 'GET' }), { ignoreSearch: true });
+  }
+  if (url.pathname !== '/') {
+    const bareUrl = new URL(url);
+    bareUrl.pathname = url.pathname.replace(/\/+$/, '');
+    return caches.match(new Request(bareUrl, { method: 'GET' }), { ignoreSearch: true });
+  }
+  return undefined;
+}
+
 async function cachePut(cacheName, request, response) {
   if (response && response.ok && response.type === 'basic') {
     const cache = await caches.open(cacheName);
@@ -51,10 +68,20 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const response = await networkWithTimeout(request);
-        if (response.ok) await cachePut(PAGE_CACHE, request, response);
+        if (response.ok) {
+          await cachePut(PAGE_CACHE, request, response);
+          if (url.pathname === '/tags' || url.pathname === '/tags/') {
+            const canonical = new Request(new URL('/tags/', url.origin), { method: 'GET' });
+            await cachePut(PAGE_CACHE, canonical, response.clone());
+          }
+        }
+        if (response.status === 404 && (url.pathname === '/tags' || url.pathname === '/tags/')) {
+          const cachedTags = await matchPage(new Request(new URL('/tags/', url.origin), { method: 'GET' }));
+          if (cachedTags) return cachedTags;
+        }
         return response;
       } catch {
-        const cached = await caches.match(request, { ignoreSearch: true });
+        const cached = await matchPage(request);
         if (cached) return cached;
         const shell = await caches.match('/offline.html');
         return shell || Response.error();

@@ -14,7 +14,7 @@ const taggedPosts = posts.filter((post) => post.data.tags.includes(tag.name));
 const taggedNotes = notes.filter((note) => note.data.tags.includes(tag.name));
 ---
 <BaseLayout title={`#${tag.name}`} description={`${tag.name} 主题下的 ${tag.count} 篇文章与笔记。`}>
-  <header class="tag-detail-head"><div class="container"><a class="back-link" href="/tags"><span>←</span>所有标签</a><span class="kicker" style="margin-top:26px">FREQUENCY / {String(tag.count).padStart(2, '0')}</span><h1>#{tag.name}</h1><p>{tag.postCount} 篇长文 · {tag.noteCount} 条闪念</p></div></header>
+  <header class="tag-detail-head"><div class="container"><a class="back-link" href="/tags/"><span>←</span>所有标签</a><span class="kicker" style="margin-top:26px">FREQUENCY / {String(tag.count).padStart(2, '0')}</span><h1>#{tag.name}</h1><p>{tag.postCount} 篇长文 · {tag.noteCount} 条闪念</p></div></header>
   <section class="section"><div class="container">
     {taggedPosts.length > 0 && <><div class="section-head"><div class="section-heading"><h2 style="font-size:1.8rem">相关长文</h2></div></div><div class="post-grid">{taggedPosts.map((post, index) => <PostCard post={post} index={index} />)}</div></>}
     {taggedNotes.length > 0 && <div style="margin-top:64px"><div class="section-head"><div class="section-heading"><h2 style="font-size:1.8rem">相关闪念</h2></div></div><div class="note-feed">{taggedNotes.map((note) => <NoteCard note={note} />)}</div></div>}

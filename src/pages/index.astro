@@ -13,14 +13,18 @@ const tags = collectTags(posts, notes);
 const featured = posts.find((post) => post.data.featured) || posts[0];
 const latest = posts.filter((post) => post.id !== featured?.id).slice(0, 6);
 const totalWords = [...posts, ...notes].reduce((sum, item) => sum + (item.body || '').length, 0);
-const days = Math.max(1, Math.ceil((Date.now() - new Date(site.since).getTime()) / 86400000));
+const start = new Date(`${site.since}T00:00:00`);
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+const days = Math.max(1, Math.floor((today.getTime() - startDay.getTime()) / 86400000) + 1);
 const randomLinks = [...posts.map((post) => postUrl(post)), ...notes.map((note) => noteUrl(note))];
 ---
 <BaseLayout>
   <section class="hero" data-ruler="序" data-since={site.since}>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <div class="hero-greet" data-reveal><span class="live-dot"></span><span id="hero-greet">你好，欢迎来到我的数字花园</span><i>/</i><span>第 <b data-count={days} data-days>{days}</b> 天</span></div>
+        <div class="hero-greet" data-reveal><span class="live-dot"></span><span id="hero-greet">你好，欢迎来到我的数字花园</span><i>/</i><span>第 <b data-days>{days}</b> 天</span></div>
         <h1 class="hero-title" aria-label={`${site.heroLine1}，${site.heroLine2}`}>
           <span class="hero-line"><span data-decode>{site.heroLine1}</span></span>
           <span class="hero-line hero-line--accent"><span data-decode>{site.heroLine2}</span><svg class="hero-scribble" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 17C75 4 198 3 296 10"/></svg></span>
@@ -33,8 +37,8 @@ const randomLinks = [...posts.map((post) => postUrl(post)), ...notes.map((note) 
         <div class="hero-meta" data-reveal style="--delay:.4s">
           <div><strong data-count={posts.length}>{posts.length}</strong><span>文章 / POSTS</span></div>
           <div><strong data-count={notes.length}>{notes.length}</strong><span>闪念 / NOTES</span></div>
-          <div><strong data-count={tags.length}>{tags.length}</strong><span>标签 / TAGS</span></div>
-          <div><strong data-count={days} data-days>{days}</strong><span>生长 / DAYS</span></div>
+          <a class="hero-meta__link" href="/tags/" aria-label="浏览全部标签"><strong data-count={tags.length}>{tags.length}</strong><span>标签 / TAGS</span></a>
+          <div><strong data-days>{days}</strong><span>生长 / DAYS</span></div>
         </div>
       </div>
       <div class="hero-side" data-reveal="right" style="--delay:.2s">
@@ -92,7 +96,7 @@ const randomLinks = [...posts.map((post) => postUrl(post)), ...notes.map((note) 
     <div><strong data-count={posts.length}>{posts.length}</strong><span>文章 · POSTS</span></div>
     <div><strong data-count={notes.length}>{notes.length}</strong><span>闪念 · NOTES</span></div>
     <div><strong data-count={totalWords}>{totalWords}</strong><span>字符 · WORDS</span></div>
-    <div><strong data-count={days} data-days>{days}</strong><span>天数 · DAYS</span></div>
+    <div><strong data-days>{days}</strong><span>天数 · DAYS</span></div>
   </div></section>
 
   <section class="section" data-ruler="原则">

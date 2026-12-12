@@ -530,6 +530,8 @@ function renderLibrary() {
   const list = app.querySelector<HTMLElement>('[data-library-list]');
   const empty = app.querySelector<HTMLElement>('[data-library-empty]');
   const count = app.querySelector<HTMLElement>('[data-library-count]');
+  const historyCount = app.querySelector<HTMLElement>('[data-history-count]');
+  const likesCount = app.querySelector<HTMLElement>('[data-likes-count]');
   let tab = 'bookmarks';
   const render = () => {
     if (!list) return;
@@ -541,7 +543,9 @@ function renderLibrary() {
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-selected', String(active));
     });
-    if (count) count.textContent = String(tab === 'bookmarks' ? bookmarks.length : tab === 'history' ? history.length : likes.length);
+    if (count) count.textContent = String(bookmarks.length);
+    if (historyCount) historyCount.textContent = String(history.length);
+    if (likesCount) likesCount.textContent = String(likes.length);
     const entries: Array<Bookmark | HistoryEntry> = tab === 'bookmarks' ? bookmarks : tab === 'history' ? history : likes;
     if (empty) {
       empty.hidden = entries.length > 0;
@@ -619,9 +623,12 @@ function initRefinements() {
 
   const since = document.querySelector<HTMLElement>('[data-since]')?.dataset.since;
   if (since) {
-    const liveDays = Math.max(1, Math.ceil((Date.now() - new Date(since).getTime()) / 86400000));
+    const start = new Date(`${since}T00:00:00`);
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const startDay = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+    const liveDays = Math.max(1, Math.floor((today - startDay) / 86400000) + 1);
     document.querySelectorAll<HTMLElement>('[data-days]').forEach((el) => {
-      el.dataset.count = String(liveDays);
       el.textContent = String(liveDays);
     });
   }

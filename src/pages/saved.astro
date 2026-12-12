@@ -8,8 +8,8 @@ import Icon from '../components/Icon.astro';
     <aside>
       <div class="saved-tabs" role="tablist" aria-label="阅读记录类型">
         <button type="button" data-library-tab="bookmarks" class="is-active" role="tab" aria-selected="true"><span>我的收藏</span><small data-library-count>0</small></button>
-        <button type="button" data-library-tab="history" role="tab" aria-selected="false"><span>阅读历史</span><small>HISTORY</small></button>
-        <button type="button" data-library-tab="likes" role="tab" aria-selected="false"><span>产生共鸣</span><small>LIKES</small></button>
+        <button type="button" data-library-tab="history" role="tab" aria-selected="false"><span>阅读历史</span><small data-history-count>0</small></button>
+        <button type="button" data-library-tab="likes" role="tab" aria-selected="false"><span>产生共鸣</span><small data-likes-count>0</small></button>
       </div>
       <div class="saved-data-actions"><button class="button button--ghost" type="button" data-export-library><Icon name="download" size={15} />导出 JSON</button><button class="button button--ghost" type="button" data-clear-library><Icon name="trash" size={15} />清空本地记录</button></div>
     </aside>
